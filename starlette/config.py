@@ -1,22 +1,19 @@
 from __future__ import annotations
-
 import os
 import warnings
 from collections.abc import Callable, Iterator, Mapping, MutableMapping
 from pathlib import Path
 from typing import Any, TypeVar, overload
 
-
 class undefined:
     pass
-
 
 class EnvironError(Exception):
     pass
 
-
 class Environ(MutableMapping[str, str]):
-    def __init__(self, environ: MutableMapping[str, str] = os.environ):
+
+    def __init__(self, environ: MutableMapping[str, str]=os.environ):
         self._environ = environ
         self._has_been_read: set[str] = set()
 
@@ -39,21 +36,12 @@ class Environ(MutableMapping[str, str]):
 
     def __len__(self) -> int:
         return len(self._environ)
-
-
 environ = Environ()
-
-T = TypeVar("T")
-
+T = TypeVar('T')
 
 class Config:
-    def __init__(
-        self,
-        env_file: str | Path | None = None,
-        environ: Mapping[str, str] = environ,
-        env_prefix: str = "",
-        encoding: str = "utf-8",
-    ) -> None:
+
+    def __init__(self, env_file: str | Path | None=None, environ: Mapping[str, str]=environ, env_prefix: str='', encoding: str='utf-8') -> None:
         self.environ = environ
         self.env_prefix = env_prefix
         self.file_values: dict[str, str] = {}
@@ -64,77 +52,33 @@ class Config:
                 self.file_values = self._read_file(env_file, encoding)
 
     @overload
-    def __call__(self, key: str, *, default: None) -> str | None: ...
+    def __call__(self, key: str, *, default: None) -> str | None:
+        ...
 
     @overload
-    def __call__(self, key: str, cast: type[T], default: T = ...) -> T: ...
+    def __call__(self, key: str, cast: type[T], default: T=...) -> T:
+        ...
 
     @overload
-    def __call__(self, key: str, cast: type[str] = ..., default: str = ...) -> str: ...
+    def __call__(self, key: str, cast: type[str]=..., default: str=...) -> str:
+        ...
 
     @overload
-    def __call__(
-        self,
-        key: str,
-        cast: Callable[[Any], T] = ...,
-        default: Any = ...,
-    ) -> T: ...
+    def __call__(self, key: str, cast: Callable[[Any], T]=..., default: Any=...) -> T:
+        ...
 
     @overload
-    def __call__(self, key: str, cast: type[str] = ..., default: T = ...) -> T | str: ...
+    def __call__(self, key: str, cast: type[str]=..., default: T=...) -> T | str:
+        ...
 
-    def __call__(
-        self,
-        key: str,
-        cast: Callable[[Any], Any] | None = None,
-        default: Any = undefined,
-    ) -> Any:
+    def __call__(self, key: str, cast: Callable[[Any], Any] | None=None, default: Any=undefined) -> Any:
         return self.get(key, cast, default)
 
-    def get(
-        self,
-        key: str,
-        cast: Callable[[Any], Any] | None = None,
-        default: Any = undefined,
-    ) -> Any:
-        key = self.env_prefix + key
-        if key in self.environ:
-            value = self.environ[key]
-            return self._perform_cast(key, value, cast)
-        if key in self.file_values:
-            value = self.file_values[key]
-            return self._perform_cast(key, value, cast)
-        if default is not undefined:
-            return self._perform_cast(key, default, cast)
-        raise KeyError(f"Config '{key}' is missing, and has no default.")
+    def get(self, key: str, cast: Callable[[Any], Any] | None=None, default: Any=undefined) -> Any:
+        pass
 
     def _read_file(self, file_name: str | Path, encoding: str) -> dict[str, str]:
-        file_values: dict[str, str] = {}
-        with open(file_name, encoding=encoding) as input_file:
-            for line in input_file.readlines():
-                line = line.strip()
-                if "=" in line and not line.startswith("#"):
-                    key, value = line.split("=", 1)
-                    key = key.strip()
-                    value = value.strip().strip("\"'")
-                    file_values[key] = value
-        return file_values
+        pass
 
-    def _perform_cast(
-        self,
-        key: str,
-        value: Any,
-        cast: Callable[[Any], Any] | None = None,
-    ) -> Any:
-        if cast is None or value is None:
-            return value
-        elif cast is bool and isinstance(value, str):
-            mapping = {"true": True, "1": True, "false": False, "0": False}
-            value = value.lower()
-            if value not in mapping:
-                raise ValueError(f"Config '{key}' has value '{value}'. Not a valid bool.")
-            return mapping[value]
-        try:
-            return cast(value)
-        except (TypeError, ValueError):
-            raise ValueError(f"Config '{key}' has value '{value}'. Not a valid {cast.__name__}.")
+    def _perform_cast(self, key: str, value: Any, cast: Callable[[Any], Any] | None=None) -> Any:
+        pass

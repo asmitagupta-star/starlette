@@ -1,8 +1,6 @@
 from __future__ import annotations
-
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any, ParamSpec, TypeVar
-
 from starlette.datastructures import State, URLPath
 from starlette.middleware import Middleware, _MiddlewareFactory
 from starlette.middleware.errors import ServerErrorMiddleware
@@ -11,22 +9,13 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.routing import BaseRoute, Router
 from starlette.types import ASGIApp, ExceptionHandler, Lifespan, Receive, Scope, Send
-
-AppType = TypeVar("AppType", bound="Starlette")
-P = ParamSpec("P")
-
+AppType = TypeVar('AppType', bound='Starlette')
+P = ParamSpec('P')
 
 class Starlette:
     """Creates an Starlette application."""
 
-    def __init__(
-        self: AppType,
-        debug: bool = False,
-        routes: Sequence[BaseRoute] | None = None,
-        middleware: Sequence[Middleware] | None = None,
-        exception_handlers: Mapping[Any, ExceptionHandler] | None = None,
-        lifespan: Lifespan[AppType] | None = None,
-    ) -> None:
+    def __init__(self: AppType, debug: bool=False, routes: Sequence[BaseRoute] | None=None, middleware: Sequence[Middleware] | None=None, exception_handlers: Mapping[Any, ExceptionHandler] | None=None, lifespan: Lifespan[AppType] | None=None) -> None:
         """Initializes the application.
 
         Parameters:
@@ -55,64 +44,32 @@ class Starlette:
         self.middleware_stack: ASGIApp | None = None
 
     def build_middleware_stack(self) -> ASGIApp:
-        debug = self.debug
-        error_handler = None
-        exception_handlers: dict[Any, ExceptionHandler] = {}
-
-        for key, value in self.exception_handlers.items():
-            if key in (500, Exception):
-                error_handler = value
-            else:
-                exception_handlers[key] = value
-
-        middleware = (
-            [Middleware(ServerErrorMiddleware, handler=error_handler, debug=debug)]
-            + self.user_middleware
-            + [Middleware(ExceptionMiddleware, handlers=exception_handlers, debug=debug)]
-        )
-
-        app = self.router
-        for cls, args, kwargs in reversed(middleware):
-            app = cls(app, *args, **kwargs)
-        return app
+        pass
 
     @property
     def routes(self) -> list[BaseRoute]:
-        return self.router.routes
+        pass
 
     def url_path_for(self, name: str, /, **path_params: Any) -> URLPath:
-        return self.router.url_path_for(name, **path_params)
+        pass
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        scope["app"] = self
+        scope['app'] = self
         if self.middleware_stack is None:
             self.middleware_stack = self.build_middleware_stack()
         await self.middleware_stack(scope, receive, send)
 
-    def mount(self, path: str, app: ASGIApp, name: str | None = None) -> None:
-        self.router.mount(path, app=app, name=name)  # pragma: no cover
+    def mount(self, path: str, app: ASGIApp, name: str | None=None) -> None:
+        pass
 
-    def host(self, host: str, app: ASGIApp, name: str | None = None) -> None:
-        self.router.host(host, app=app, name=name)  # pragma: no cover
+    def host(self, host: str, app: ASGIApp, name: str | None=None) -> None:
+        pass
 
     def add_middleware(self, middleware_class: _MiddlewareFactory[P], *args: P.args, **kwargs: P.kwargs) -> None:
-        if self.middleware_stack is not None:  # pragma: no cover
-            raise RuntimeError("Cannot add middleware after an application has started")
-        self.user_middleware.insert(0, Middleware(middleware_class, *args, **kwargs))
+        pass
 
-    def add_exception_handler(
-        self,
-        exc_class_or_status_code: int | type[Exception],
-        handler: ExceptionHandler,
-    ) -> None:  # pragma: no cover
-        self.exception_handlers[exc_class_or_status_code] = handler
+    def add_exception_handler(self, exc_class_or_status_code: int | type[Exception], handler: ExceptionHandler) -> None:
+        pass
 
-    def add_route(
-        self,
-        path: str,
-        route: Callable[[Request], Awaitable[Response] | Response],
-        methods: list[str] | None = None,
-        name: str | None = None,
-        include_in_schema: bool = True,
-    ) -> None:  # pragma: no cover
-        self.router.add_route(path, route, methods=methods, name=name, include_in_schema=include_in_schema)
+    def add_route(self, path: str, route: Callable[[Request], Awaitable[Response] | Response], methods: list[str] | None=None, name: str | None=None, include_in_schema: bool=True) -> None:
+        pass
